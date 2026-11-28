@@ -1,6 +1,3 @@
-node_modules
-dist
-dist-ssr
-*.local
-.vite
-*.tsbuildinfo
+node_modules/
+dist/
+*.log

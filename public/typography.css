@@ -1,0 +1,41 @@
+:root {
+  color-scheme: dark;
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Montserrat', sans-serif;
+
+  --type-display: clamp(2.75rem, 11vw, 11rem);
+  --type-heading: clamp(3.2rem, 8vw, 8rem);
+  --type-body: clamp(0.95rem, 1.05vw, 1.05rem);
+  --type-label: 0.75rem;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--type-body);
+  line-height: 1.75;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus,
+a:focus {
+  outline: none;
+}
+
+img {
+  background: #000;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --type-heading: clamp(3rem, 12vw, 5.5rem);
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --type-heading: clamp(3rem, 14vw, 4.5rem);
+  }
+}

@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mugen — Contact</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/typography.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        color: #F2EEE7;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      html::-webkit-scrollbar {
+        display: none;
+      }
+      body {
+        overflow-x: hidden;
+        font-family: var(--font-body);
+      }
+      html.menu-open,
+      body.menu-open {
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      #pattern-waves-root {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .contact-hero,
+      .contact,
+      .site-footer {
+        position: relative;
+        z-index: 1;
+      }
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 200;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding: max(clamp(1.2rem, 2.5vh, 1.8rem), env(safe-area-inset-top))
+          max(5vw, env(safe-area-inset-right))
+          max(1rem, env(safe-area-inset-bottom))
+          max(5vw, env(safe-area-inset-left));
+        box-sizing: border-box;
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateY(-12px);
+        transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s ease;
+      }
+      nav.in-view {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+      nav .brand {
+        justify-self: start;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 1.5rem;
+        line-height: 1.05;
+        letter-spacing: 0.02em;
+        color: #F2EEE7;
+        text-decoration: none;
+      }
+      nav ul {
+        justify-self: center;
+        display: flex;
+        gap: 2.2rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      nav a.navlink {
+        font-family: var(--font-body);
+        font-size: var(--type-label);
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        color: #F2EEE7;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+      nav a.navlink:hover {
+        color: #ffffff;
+      }
+      nav .cta {
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        font-family: var(--font-body);
+        font-size: var(--type-label);
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        color: #F2EEE7;
+        text-decoration: none;
+        padding: 0.7rem 1.4rem;
+        background: transparent;
+        border: none;
+        border-radius: 999px;
+        transition: color 0.3s ease;
+      }
+      nav .cta:hover {
+        background: rgba(242, 238, 231, 0.08);
+        color: #ffffff;
+      }
+      nav #cta-root {
+        justify-self: end;
+      }
+      nav #cta-root .metal-fx-root {
+        background: transparent !important;
+      }
+
+      .contact-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: center;
+        padding: 20vh 8vw 10vh;
+        box-sizing: border-box;
+      }
+      .contact-hero .kicker {
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        font-weight: 600;
+        font-size: var(--type-label);
+        color: rgba(242, 238, 231, 0.7);
+        margin: 0 0 0.5rem;
+      }
+      .contact-hero h1 {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--type-heading);
+        line-height: 1.05;
+        letter-spacing: 0.01em;
+        margin: 0;
+        white-space: nowrap;
+      }
+      .contact-hero h1 .char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateX(-40px);
+        filter: blur(14px);
+        animation: char-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes char-in {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+          filter: blur(0);
+        }
+      }
+      .contact-hero .kicker,
+      .contact-hero > p {
+        opacity: 0;
+        animation: fade-in 0.8s ease forwards;
+      }
+      @keyframes fade-in {
+        to {
+          opacity: 1;
+        }
+      }
+      .contact-hero p {
+        margin: 1.5rem 0 0;
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        font-weight: 600;
+        font-size: var(--type-label);
+        color: rgba(242, 238, 231, 0.6);
+      }
+
+      .scheduler {
+        width: 100%;
+        margin: 0;
+        text-align: left;
+      }
+      .scheduler__label {
+        margin: 0 0 1.4rem;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        color: rgba(242, 238, 231, 0.6);
+        text-align: left;
+      }
+      .scheduler__row {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+      .cal {
+        --cal-day-height: clamp(1.9rem, 3.2vw, 2.6rem);
+        position: relative;
+        flex: 1 1 480px;
+        max-width: 680px;
+        padding: clamp(1rem, 2vw, 1.4rem);
+        background: rgba(20, 20, 20, 0.55);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(242, 238, 231, 0.14);
+        border-radius: 1.25rem;
+      }
+      .cal__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.9rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px solid rgba(242, 238, 231, 0.14);
+      }
+      .cal__month {
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        color: #F2EEE7;
+      }
+      .cal__nav {
+        width: 2rem;
+        height: 2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 1px solid rgba(242, 238, 231, 0.25);
+        border-radius: 50%;
+        color: #F2EEE7;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+      }
+      .cal__nav:hover:not(:disabled) {
+        background: #F2EEE7;
+        color: #000;
+      }
+      .cal__nav:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+      .cal__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 0.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(242, 238, 231, 0.14);
+      }
+      .cal__weekdays span {
+        text-align: center;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(242, 238, 231, 0.4);
+      }
+      .cal__grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        grid-auto-rows: var(--cal-day-height);
+        gap: 1px;
+        background: rgba(242, 238, 231, 0.12);
+      }
+      .cal__grid > span {
+        background: #141414;
+      }
+      .cal__day {
+        height: var(--cal-day-height);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #141414;
+        border: 1px solid transparent;
+        color: #F2EEE7;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+      .cal__day:hover:not(:disabled) {
+        background: rgba(242, 238, 231, 0.08);
+      }
+      .cal__day.is-today {
+        border-color: rgba(242, 238, 231, 0.3);
+      }
+      .cal__day.is-selected {
+        background: #F2EEE7;
+        border-color: #F2EEE7;
+        color: #000;
+      }
+      .cal__day:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+      .cal__day.is-booked {
+        opacity: 0.18;
+        text-decoration: line-through;
+      }
+      .scheduler__time {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: none;
+        flex-direction: column;
+        gap: 0.7rem;
+        width: 100%;
+        box-sizing: border-box;
+        padding: clamp(1rem, 2vw, 1.4rem);
+        overflow: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        background: rgba(20, 20, 20, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(242, 238, 231, 0.14);
+        border-radius: 1.25rem;
+      }
+      .scheduler__back {
+        position: absolute;
+        top: clamp(1rem, 2vw, 1.4rem);
+        right: clamp(1rem, 2vw, 1.4rem);
+        z-index: 4;
+        width: 2rem;
+        height: 2rem;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        background: transparent;
+        border: 1px solid rgba(242, 238, 231, 0.28);
+        border-radius: 999px;
+        color: #F2EEE7;
+        font-size: 1.1rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .scheduler.has-date .scheduler__back {
+        display: flex;
+      }
+      .scheduler.has-date .scheduler__time {
+        display: flex;
+      }
+      .scheduler.has-time .scheduler__time {
+        align-items: center;
+        justify-content: center;
+      }
+      .scheduler.has-time .scheduler__sub,
+      .scheduler.has-time .time-picker {
+        display: none;
+      }
+      .scheduler__time::-webkit-scrollbar {
+        display: none;
+      }
+      .scheduler__sub {
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        color: rgba(242, 238, 231, 0.5);
+      }
+      .time-picker {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .time-picker__display {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+      }
+      .time-picker__value {
+        min-width: 7ch;
+        text-align: center;
+        font-family: var(--font-display);
+        font-size: clamp(2.4rem, 6vw, 3.4rem);
+        line-height: 1;
+        color: #F2EEE7;
+      }
+      .time-picker__period {
+        min-width: 2.9rem;
+        padding: 0.45rem 0.2rem;
+        background: transparent;
+        border: 1px solid rgba(242, 238, 231, 0.22);
+        color: #F2EEE7;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+      .time-picker__period:hover {
+        border-color: rgba(242, 238, 231, 0.5);
+      }
+      .time-picker__period.is-active {
+        background: #F2EEE7;
+        border-color: #F2EEE7;
+        color: #000;
+      }
+      .time-picker__clock {
+        position: relative;
+        width: min(220px, 100%);
+        aspect-ratio: 1;
+        border: 1px solid rgba(242, 238, 231, 0.2);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(242, 238, 231, 0.06), transparent 70%);
+      }
+      .time-picker__hand {
+        position: absolute;
+        left: 50%;
+        top: 12%;
+        width: 2px;
+        height: 38%;
+        background: rgba(242, 238, 231, 0.6);
+        transform-origin: 50% 100%;
+        pointer-events: none;
+      }
+      .time-picker__number {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 2.1rem;
+        height: 2.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 50%;
+        color: #F2EEE7;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+      .time-picker__number:hover {
+        border-color: rgba(242, 238, 231, 0.5);
+      }
+      .time-picker__number.is-active {
+        background: #F2EEE7;
+        border-color: #F2EEE7;
+        color: #000;
+      }
+      .time-picker__number:disabled {
+        opacity: 0.18;
+        cursor: default;
+        text-decoration: line-through;
+      }
+      .time-picker__hint {
+        color: rgba(242, 238, 231, 0.5);
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      .scheduler__summary {
+        display: none;
+        margin: 0 0 0.75rem;
+        text-align: center;
+        color: rgba(242, 238, 231, 0.8);
+        font-family: var(--font-body);
+        font-size: var(--type-body);
+        line-height: 1.5;
+        animation: pop-in 0.2s ease;
+      }
+      .scheduler.has-time .scheduler__summary {
+        display: block;
+      }
+      @keyframes pop-in {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .scheduler__cta-mount {
+        position: relative;
+        z-index: 3;
+        display: none;
+        justify-content: center;
+        margin-top: 0;
+        padding-top: 0;
+      }
+      .scheduler.has-time .scheduler__cta-mount {
+        display: flex;
+        animation: pop-in 0.25s ease;
+      }
+      .scheduler__cta-mount .metal-fx-root {
+        background: transparent !important;
+      }
+      .scheduler__cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.7rem 1.6rem;
+        background: linear-gradient(120deg, #f9f6ef 0%, #b9b1a2 22%, #ffffff 42%, #9a9285 62%, #e9e2d5 82%, #b9b1a2 100%);
+        background-size: 220% 100%;
+        background-position: 0% 50%;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 999px;
+        color: #0A0A0A;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+        box-shadow: 0 8px 24px rgba(242, 238, 231, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        cursor: pointer;
+        transition: background-position 0.6s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      }
+      .scheduler__cta:hover {
+        background-position: 100% 50%;
+        box-shadow: 0 10px 28px rgba(242, 238, 231, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        transform: translateY(-1px);
+      }
+
+      .contact {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: clamp(2rem, 7vh, 4rem) 8vw;
+        padding: 8vh 10vw 16vh;
+      }
+      .contact__info {
+        padding-top: 0;
+      }
+      .contact__info h3 {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--type-heading);
+        margin: 0 0 1rem;
+        line-height: 1.05;
+      }
+      .contact__info a {
+        display: inline-block;
+        color: #F2EEE7;
+        text-decoration: none;
+        font-size: var(--type-body);
+        line-height: 1.75;
+        border-bottom: 1px solid rgba(242, 238, 231, 0.4);
+        padding-bottom: 2px;
+        margin-bottom: 1rem;
+        transition: border-color 0.3s ease;
+      }
+      .contact__info a:hover {
+        border-color: #ffffff;
+      }
+      .contact__info .socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        margin-top: 0.5rem;
+      }
+      .contact__info .socials a {
+        margin-bottom: 0;
+        font-size: var(--type-label);
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        line-height: 1.75;
+        text-transform: uppercase;
+        border-bottom: none;
+        color: rgba(242, 238, 231, 0.7);
+      }
+      .contact__info .socials a:hover {
+        color: #ffffff;
+      }
+
+      .reveal {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translateY(28px);
+        transition: opacity 0.7s ease, filter 0.7s ease, transform 0.7s ease;
+      }
+      .reveal.in-view {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+      }
+
+      #transition-cover {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        opacity: 1;
+        z-index: 55;
+        pointer-events: none;
+        transition: opacity 0.6s ease;
+      }
+      #transition-cover.gone {
+        opacity: 0;
+      }
+
+      .site-footer {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        background: #000;
+        color: #F2EEE7;
+        padding: clamp(2rem, 6vh, 3.5rem) 6vw;
+        font-family: var(--font-body);
+        font-weight: 600;
+        font-size: var(--type-label);
+        line-height: 1.75;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      .site-footer p {
+        margin: 0;
+        color: #F2EEE7;
+      }
+      .footer-socials {
+        display: flex;
+        gap: 1.4rem;
+        margin-left: auto;
+      }
+      .footer-socials a {
+        color: #F2EEE7;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+      .footer-socials a:hover {
+        color: #ffffff;
+      }
+
+      @media (max-width: 760px) {
+        .contact {
+          grid-template-columns: 1fr;
+          gap: clamp(2rem, 5vh, 3rem);
+        }
+        .contact-hero {
+          padding: max(20vh, env(safe-area-inset-top))
+            max(5vw, env(safe-area-inset-right))
+            max(8vh, env(safe-area-inset-bottom))
+            max(5vw, env(safe-area-inset-left));
+        }
+        .scheduler {
+          margin-top: 0;
+        }
+        .scheduler__row {
+          gap: 2rem;
+        }
+        .cal {
+          width: 100%;
+        }
+        .scheduler__time {
+          width: 100%;
+        }
+        .scheduler__cta-mount {
+          width: 100%;
+        }
+        .scheduler__cta-mount .metal-fx-root {
+          width: 100%;
+        }
+        .scheduler__cta {
+          width: 100%;
+        }
+        .contact__info {
+          padding-top: 0;
+        }
+        nav {
+          z-index: 200;
+          grid-template-columns: 1fr auto;
+          opacity: 1 !important;
+          filter: none !important;
+          transform: none !important;
+        }
+        .contact-hero h1,
+        .contact__info h3 {
+          font-size: clamp(4rem, 18vw, 6rem);
+          line-height: 1;
+          letter-spacing: 0;
+          white-space: normal;
+        }
+        nav .brand {
+          font-size: 1.6rem;
+          line-height: 2.4rem;
+          transform: translateY(-0.05rem);
+        }
+        nav > ul {
+          display: none;
+        }
+        .nav-toggle {
+          display: flex !important;
+        }
+        .mobile-menu {
+          display: flex !important;
+        }
+        nav #cta-root {
+          display: none;
+        }
+        #mobile-cta-root {
+          margin-top: 1rem;
+        }
+        #mobile-cta-root .metal-fx-root {
+          background: transparent !important;
+        }
+        #mobile-cta-root .cta {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-family: var(--font-body);
+          font-size: var(--type-label);
+          font-weight: 600;
+          letter-spacing: 0.22em;
+          line-height: 1.75;
+          text-transform: uppercase;
+          color: var(--theme-fg);
+          text-decoration: none;
+          padding: 0.8rem 1.6rem;
+          border: 0;
+          border-radius: 999px;
+        }
+      }
+      .nav-toggle {
+        display: none;
+        position: fixed;
+        top: max(1.2rem, env(safe-area-inset-top));
+        right: max(5vw, env(safe-area-inset-right));
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 2.4rem;
+        height: 2.4rem;
+        padding: 0.6rem;
+        background: #000;
+        border: 1px solid rgba(242, 238, 231, 0.35);
+        border-radius: 999px;
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        z-index: 210;
+        justify-self: end;
+      }
+      .nav-toggle span {
+        display: block;
+        height: 2px;
+        width: 100%;
+        background: #F2EEE7;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+      }
+      .nav-toggle.open span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      .nav-toggle.open span:nth-child(2) {
+        opacity: 0;
+      }
+      .nav-toggle.open span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+      .mobile-menu {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.2rem;
+        padding: max(2rem, env(safe-area-inset-top))
+          max(6vw, env(safe-area-inset-right))
+          max(2rem, env(safe-area-inset-bottom))
+          max(6vw, env(safe-area-inset-left));
+        background: #000;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+      .mobile-menu.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .mobile-menu a {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--type-heading);
+        line-height: 1.05;
+        letter-spacing: 0.01em;
+        color: #F2EEE7;
+        text-decoration: none;
+        transition: color 0.3s ease;
+      }
+      .mobile-menu a:hover {
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="pattern-waves-root" aria-hidden="true"></div>
+    <nav>
+      <a class="brand" href="/">MUGEN</a>
+      <ul>
+        <li><a class="navlink" href="/">Home</a></li>
+        <li><a class="navlink" href="/work.html">Work</a></li>
+        <li><a class="navlink" href="/contact.html">Contact</a></li>
+      </ul>
+      <div id="cta-root" data-href="https://wa.me/918123183649?text=Hi%20MUGEN%2C%20I%27d%20like%20to%20start%20a%20project."></div>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu">
+      <a class="navlink" href="/">Home</a>
+      <a class="navlink" href="/work.html">Work</a>
+      <a class="navlink" href="/contact.html">Contact</a>
+      <div id="mobile-cta-root" data-href="https://wa.me/918123183649?text=Hi%20MUGEN%2C%20I%27d%20like%20to%20start%20a%20project."></div>
+    </div>
+
+    <section class="contact-hero">
+      <p class="kicker">The Invitation</p>
+      <h1>GET IN TOUCH</h1>
+    </section>
+
+    <section class="contact">
+      <div class="contact__info reveal">
+        <h3>WHEN CAN WE BRING<br>IT TO LIFE?</h3>
+      </div>
+
+      <div class="scheduler" id="scheduler">
+        <div class="scheduler__row">
+          <div class="cal">
+            <div class="cal__head">
+              <button class="cal__nav" type="button" id="cal-prev" aria-label="Previous month">&larr;</button>
+              <span class="cal__month" id="cal-month"></span>
+              <button class="cal__nav" type="button" id="cal-next" aria-label="Next month">&rarr;</button>
+            </div>
+            <div class="cal__weekdays">
+              <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+            </div>
+            <div class="cal__grid" id="cal-grid"></div>
+            <div class="scheduler__time" id="time-picker">
+              <button type="button" class="scheduler__back" id="scheduler-back" aria-label="Back to calendar">&times;</button>
+              <span class="scheduler__sub">Time</span>
+              <div class="time-picker">
+                <div class="time-picker__display">
+                  <button type="button" class="time-picker__period is-active" data-period="AM">AM</button>
+                  <span class="time-picker__value" id="time-value">10:00</span>
+                  <button type="button" class="time-picker__period" data-period="PM">PM</button>
+                </div>
+                <div class="time-picker__clock" id="time-clock">
+                  <div class="time-picker__hand" id="time-hand"></div>
+                </div>
+                <span class="time-picker__hint" id="time-hint">Select hour</span>
+              </div>
+              <p class="scheduler__summary" id="schedule-summary"></p>
+              <div class="scheduler__cta-mount" id="schedule-btn-root">
+                <button type="button" class="scheduler__cta" id="schedule-button">Schedule</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 MUGEN. All rights reserved.</p>
+      <div class="footer-socials">
+        <a href="https://www.instagram.com/madeby.mugen/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://wa.me/918123183649" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="mailto:developer.mugen@gmail.com">Gmail</a>
+      </div>
+    </footer>
+
+    <div id="transition-cover"></div>
+
+    <script>
+      const transitionCover = document.getElementById('transition-cover');
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      const windowLoaded = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+      Promise.race([
+        Promise.all([fontsReady, windowLoaded]),
+        new Promise((resolve) => setTimeout(resolve, 6000)),
+      ]).then(() => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (transitionCover) transitionCover.classList.add('gone');
+          });
+        });
+      });
+
+      document.querySelectorAll('.contact-hero h1').forEach((el) => {
+        const text = el.textContent.trim();
+        el.textContent = '';
+        [...text].forEach((ch, i) => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = ch === ' ' ? '\u00A0' : ch;
+          span.style.animationDelay = `${i * 0.045}s`;
+          el.appendChild(span);
+        });
+      });
+
+      const nav = document.querySelector('nav');
+      if (nav) {
+        setTimeout(() => nav.classList.add('in-view'), 700);
+      }
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('in-view');
+              revealObserver.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+      document.querySelectorAll('nav a').forEach((a) => {
+        const href = a.getAttribute('href') || '';
+        if (!href || href === location.pathname || href.startsWith('#') || href.startsWith('mailto:')) return;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (href === '/' || href.endsWith('/')) {
+            sessionStorage.setItem('mugen-skip-intro', '1');
+          }
+          const hero = document.querySelector('.contact-hero');
+          if (hero) {
+            hero.querySelectorAll('.char').forEach((ch) => {
+              ch.style.animation = 'none';
+              ch.style.opacity = '1';
+              ch.style.transform = 'translateX(0)';
+              ch.style.filter = 'blur(0)';
+              ch.style.transition = 'none';
+            });
+            hero.querySelectorAll('.kicker, h1 ~ p').forEach((el) => {
+              el.style.transition = 'none';
+              el.style.opacity = '1';
+            });
+            void hero.offsetWidth;
+            requestAnimationFrame(() => {
+              hero.querySelectorAll('.char').forEach((ch, i) => {
+                ch.style.transitionDelay = `${i * 0.05}s`;
+                ch.style.transition =
+                  'opacity 0.3s ease, filter 0.3s ease';
+                ch.style.opacity = '0';
+                ch.style.transform = 'translateX(0)';
+                ch.style.filter = 'blur(5px)';
+              });
+              hero.querySelectorAll('.kicker, h1 ~ p').forEach((el) => {
+                el.style.transition = 'opacity 0.4s ease';
+                el.style.opacity = '0';
+              });
+            });
+          }
+          const cover = document.createElement('div');
+          cover.style.cssText =
+            'position:fixed;inset:0;background:#000;opacity:0;z-index:60;pointer-events:none;transition:opacity 0.5s ease;';
+          document.body.appendChild(cover);
+          void cover.offsetWidth;
+          setTimeout(() => {
+            cover.style.opacity = '1';
+          }, 180);
+          setTimeout(() => {
+            window.location.href = href;
+          }, 850);
+        });
+      });
+    </script>
+    <script>
+      (function () {
+        const toggle = document.getElementById('nav-toggle');
+        const menu = document.getElementById('mobile-menu');
+        if (!toggle || !menu) return;
+        function setMenu(open) {
+          toggle.classList.toggle('open', open);
+          menu.classList.toggle('open', open);
+          document.documentElement.classList.toggle('menu-open', open);
+          document.body.classList.toggle('menu-open', open);
+          if (open) window.__lenis?.stop();
+          else window.__lenis?.start();
+          toggle.setAttribute('aria-expanded', String(open));
+        }
+        function closeMenu() {
+          setMenu(false);
+        }
+        toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+      })();
+    </script>
+    <script type="module" src="/src/smoothScroll.js"></script>
+    <script type="module" src="/src/metalCta.jsx"></script>
+    <script type="module" src="/src/patternWavesContact.jsx"></script>
+    <script>
+      (function () {
+        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const WHATSAPP = 'https://wa.me/918123183649';
+        const FIXED_HOLIDAYS = new Set(['01-26', '05-01', '08-15', '10-02', '12-25']);
+        const DATED_HOLIDAYS = new Set([
+          '2026-03-03',
+          '2026-04-03',
+          '2026-08-26',
+          '2026-09-04',
+          '2026-10-20',
+          '2026-11-08',
+        ]);
+
+        const scheduler = document.getElementById('scheduler');
+        const grid = document.getElementById('cal-grid');
+        const monthEl = document.getElementById('cal-month');
+        const prevBtn = document.getElementById('cal-prev');
+        const nextBtn = document.getElementById('cal-next');
+        const timeValueEl = document.getElementById('time-value');
+        const clockEl = document.getElementById('time-clock');
+        const handEl = document.getElementById('time-hand');
+        const hintEl = document.getElementById('time-hint');
+        const summaryEl = document.getElementById('schedule-summary');
+        const scheduleBtn = document.getElementById('schedule-button');
+        const backBtn = document.getElementById('scheduler-back');
+        const periodBtns = Array.from(document.querySelectorAll('.time-picker__period'));
+        if (!grid || !monthEl || !prevBtn || !nextBtn || !timeValueEl || !clockEl || !handEl || !hintEl || !summaryEl || !scheduleBtn || !backBtn) return;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let viewYear = today.getFullYear();
+        let viewMonth = today.getMonth();
+        let selectedDate = null;
+        let hour = 10;
+        let minute = 0;
+        let meridiem = 'AM';
+        let clockMode = 'hour';
+        let timeChosen = false;
+
+        function sameDay(a, b) {
+          return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+        }
+
+        function isBooked(date) {
+          const weekday = date.getDay();
+          if (weekday === 6) return true;
+          if (weekday === 0 && Math.ceil(date.getDate() / 7) % 2 === 1) return true;
+          const monthDay = String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+          const fullDate = date.getFullYear() + '-' + monthDay;
+          return FIXED_HOLIDAYS.has(monthDay) || DATED_HOLIDAYS.has(fullDate);
+        }
+
+        function isHourAllowed(hourValue) {
+          return hourValue >= 8 && hourValue <= 21;
+        }
+
+        function hourForClockValue(value) {
+          const baseHour = value === 12 ? 0 : value;
+          return meridiem === 'PM' ? baseHour + 12 : baseHour;
+        }
+
+        function formatTime() {
+          const displayHour = hour % 12 || 12;
+          return String(displayHour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+        }
+
+        function formatDate() {
+          if (!selectedDate) return '';
+          return selectedDate.toLocaleDateString('en-GB', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          });
+        }
+
+        function publish() {
+          window.__scheduler = { date: selectedDate, time: formatTime(), meridiem: meridiem };
+          window.dispatchEvent(new CustomEvent('scheduler:change'));
+        }
+
+        function updateHand() {
+          const value = clockMode === 'hour' ? hour % 12 || 12 : minute;
+          const max = clockMode === 'hour' ? 12 : 60;
+          handEl.style.transform = 'translateX(-50%) rotate(' + (value / max) * 360 + 'deg)';
+        }
+
+        function renderTime() {
+          timeValueEl.textContent = formatTime();
+          periodBtns.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.period === meridiem));
+          updateHand();
+          publish();
+        }
+
+        function renderClock() {
+          clockEl.querySelectorAll('.time-picker__number').forEach((node) => node.remove());
+          const values = clockMode === 'hour'
+            ? Array.from({ length: 12 }, (_, i) => i + 1)
+            : Array.from({ length: 12 }, (_, i) => i * 5);
+          const activeValue = clockMode === 'hour'
+            ? hour % 12 || 12
+            : (Math.round(minute / 5) * 5) % 60;
+
+          values.forEach((value, index) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'time-picker__number';
+            btn.textContent = clockMode === 'hour' ? String(value) : String(value).padStart(2, '0');
+            const angle = (index / values.length) * Math.PI * 2 - Math.PI / 2;
+            btn.style.left = 50 + Math.cos(angle) * 38 + '%';
+            btn.style.top = 50 + Math.sin(angle) * 38 + '%';
+            if (value === activeValue) btn.classList.add('is-active');
+            btn.disabled = clockMode === 'hour' && !isHourAllowed(hourForClockValue(value));
+            btn.addEventListener('click', () => selectClockValue(value));
+            clockEl.appendChild(btn);
+          });
+
+          hintEl.textContent = clockMode === 'hour' ? 'Select hour' : 'Select minute';
+          updateHand();
+        }
+
+        function openWhatsapp() {
+          if (!selectedDate || !timeChosen) return;
+          const message =
+            "Hi MUGEN,\n\nI'd like to request a meeting with your team on " +
+            formatDate() + ' at ' + formatTime() + ' ' + meridiem +
+            ". Please let me know if you're available to accommodate this slot.";
+          window.open(WHATSAPP + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+        }
+
+        window.__confirmSchedule = openWhatsapp;
+        scheduleBtn.addEventListener('click', openWhatsapp);
+
+        function selectClockValue(value) {
+          if (clockMode === 'hour') {
+            hour = hourForClockValue(value);
+            clockMode = 'minute';
+            timeChosen = false;
+            scheduler.classList.remove('has-time');
+            summaryEl.textContent = '';
+            renderClock();
+            renderTime();
+            return;
+          }
+          minute = value;
+          timeChosen = true;
+          scheduler.classList.add('has-time');
+          summaryEl.textContent = formatDate() + ' · ' + formatTime() + ' ' + meridiem;
+          renderClock();
+          renderTime();
+        }
+
+        window.__openSchedule = function () {
+          if (!selectedDate) return;
+          if (timeChosen) {
+            openWhatsapp();
+            return;
+          }
+          clockMode = 'hour';
+          renderClock();
+        };
+
+        function setMeridiem(next) {
+          meridiem = next;
+          const baseHour = hour % 12;
+          hour = next === 'PM' ? (baseHour === 0 ? 12 : baseHour + 12) : (baseHour === 12 ? 0 : baseHour);
+          renderClock();
+          renderTime();
+        }
+
+        periodBtns.forEach((btn) => {
+          btn.addEventListener('click', () => setMeridiem(btn.dataset.period));
+        });
+
+        backBtn.addEventListener('click', () => {
+          scheduler.classList.remove('has-date', 'has-time');
+          selectedDate = null;
+          timeChosen = false;
+          clockMode = 'hour';
+          hour = 10;
+          minute = 0;
+          meridiem = 'AM';
+          summaryEl.textContent = '';
+          renderCalendar();
+          renderClock();
+          renderTime();
+        });
+
+        function renderCalendar() {
+          monthEl.textContent = MONTHS[viewMonth] + ' ' + viewYear;
+          prevBtn.disabled = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+          grid.innerHTML = '';
+
+          const first = new Date(viewYear, viewMonth, 1);
+          const offset = (first.getDay() + 6) % 7;
+          const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+          const rows = Math.ceil((offset + daysInMonth) / 7);
+          grid.style.minHeight = `calc(${rows} * var(--cal-day-height) + ${rows - 1}px)`;
+
+          for (let i = 0; i < offset; i++) {
+            const blank = document.createElement('span');
+            grid.appendChild(blank);
+          }
+
+          for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(viewYear, viewMonth, day);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cal__day';
+            btn.textContent = String(day);
+            if (isBooked(date)) {
+              btn.disabled = true;
+              btn.classList.add('is-booked');
+            }
+            if (date < today) btn.disabled = true;
+            if (sameDay(date, today)) btn.classList.add('is-today');
+            if (selectedDate && sameDay(date, selectedDate)) btn.classList.add('is-selected');
+            btn.addEventListener('click', () => {
+              selectedDate = date;
+              scheduler.classList.add('has-date');
+              clockMode = 'hour';
+              timeChosen = false;
+              scheduler.classList.remove('has-time');
+              summaryEl.textContent = '';
+              renderCalendar();
+              renderClock();
+              renderTime();
+            });
+            grid.appendChild(btn);
+          }
+        }
+
+        prevBtn.addEventListener('click', () => {
+          if (prevBtn.disabled) return;
+          viewMonth -= 1;
+          if (viewMonth < 0) {
+            viewMonth = 11;
+            viewYear -= 1;
+          }
+          renderCalendar();
+        });
+
+        nextBtn.addEventListener('click', () => {
+          viewMonth += 1;
+          if (viewMonth > 11) {
+            viewMonth = 0;
+            viewYear += 1;
+          }
+          renderCalendar();
+        });
+
+        renderCalendar();
+        renderClock();
+        renderTime();
+      })();
+    </script>
+  </body>
+</html>
