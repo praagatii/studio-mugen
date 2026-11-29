@@ -367,19 +367,11 @@ applySceneShift();
 
 function sectionSnapTargets() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  const targets = Array.from(document.querySelectorAll('#content > section'))
-    .filter((el) => el.id !== 'scene-gap')
-    .map((el) => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      const target = top + el.offsetHeight / 2 - window.innerHeight / 2;
-      return Math.max(0, Math.min(target, max));
-    });
-  const gap = document.getElementById('scene-gap');
-  if (gap) {
-    const gapTop = gap.getBoundingClientRect().top + window.scrollY;
-    const pinEnd = gapTop + carouselPinSpan(gap);
-    if (pinEnd > gapTop + 4) targets.push(Math.max(0, Math.min(pinEnd, max)));
-  }
+  const targets = Array.from(document.querySelectorAll('#content > section')).map((el) => {
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const target = top + el.offsetHeight / 2 - window.innerHeight / 2;
+    return Math.max(0, Math.min(target, max));
+  });
   return targets.sort((a, b) => a - b);
 }
 
