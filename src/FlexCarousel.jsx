@@ -965,7 +965,7 @@ const FlexCarousel = ({
           cardProgram.uniforms.uPlaceholder.value = slot.color;
           const edgeShape = s.organicEdges ? 1 : 0;
           cardProgram.uniforms.uEdgeShape.value = edgeShape;
-          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.06 : 0;
+          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.08 : 0;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
           instances.push({
