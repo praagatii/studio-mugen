@@ -505,15 +505,11 @@ const FlexCarousel = ({
         ready: 0,
         color: [0.5, 0.5, 0.5],
         image: [1, 1],
-        requestImage: () => {},
         dispose: () => {}
       };
       const image = new Image();
-      let requested = false;
       image.crossOrigin = 'anonymous';
       image.decoding = 'async';
-      image.loading = 'lazy';
-      image.fetchPriority = 'low';
       image.onload = () => {
         if (!alive || !slots.includes(slot)) return;
         texture.image = image;
@@ -549,13 +545,8 @@ const FlexCarousel = ({
         dirty = true;
         start();
       };
-      slot.requestImage = () => {
-        if (requested || !alive) return;
-        requested = true;
-        image.src = item.src;
-      };
+      image.src = item.src;
       slot.dispose = () => {
-        requested = true;
         image.onload = null;
         image.onerror = null;
         gl.deleteTexture(texture.texture);
@@ -565,8 +556,7 @@ const FlexCarousel = ({
 
     const setItems = next => {
       slots.forEach(slot => slot.dispose());
-      slots = next.map((item, index) => loadSlot(item, index));
-      slots.slice(0, 3).forEach(slot => slot.requestImage());
+      slots = next.map(loadSlot);
       activeIndex = -1;
       layout = null;
       resnap = true;
@@ -751,7 +741,7 @@ const FlexCarousel = ({
         resizePending = false;
         applyResize();
       }
-      if (!alive || !visible) return;
+      if (!alive) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -965,7 +955,6 @@ const FlexCarousel = ({
         let first = true;
         for (const draw of draws) {
           const slot = slots[draw.i];
-          slot.requestImage();
           cardProgram.uniforms.tMap.value = slot.texture;
           cardProgram.uniforms.uRect.value = [draw.x, draw.y, draw.cw + 2, draw.ch + 2];
           cardProgram.uniforms.uSize.value = [draw.cw, draw.ch];
