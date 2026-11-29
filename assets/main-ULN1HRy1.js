@@ -36,7 +36,7 @@ float roundedBox(vec2 p, vec2 b, float r) {
 float edgeCurve(float t) {
   float x = clamp(t, 0.0, 1.0);
   float s = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
-  return 1.0 - 2.0 * s;
+  return 2.0 * s - 1.0;
 }
 
 void main() {
