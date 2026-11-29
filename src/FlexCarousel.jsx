@@ -53,6 +53,7 @@ const BEND_PRESETS = {
     curl: 'twist',
     dispersion: 0.45,
     liquid: 0,
+    swirl: 1,
     followCursor: false
   },
   ribbon: {
@@ -65,6 +66,7 @@ const BEND_PRESETS = {
     curl: 'twist',
     dispersion: 0.4,
     liquid: 0,
+    swirl: 1,
     followCursor: false
   },
   vortex: {
@@ -77,6 +79,7 @@ const BEND_PRESETS = {
     curl: 'twist',
     dispersion: 0.5,
     liquid: 0,
+    swirl: 1,
     followCursor: false
   },
   arch: {
@@ -89,6 +92,7 @@ const BEND_PRESETS = {
     curl: 'rise',
     dispersion: 0.4,
     liquid: 0,
+    swirl: 1,
     followCursor: false
   }
 };
@@ -183,6 +187,7 @@ uniform float uCurl;
 uniform float uDispersion;
 uniform float uStrength;
 uniform float uSceneAlpha;
+uniform float uSwirl;
 out vec4 fragColor;
 
 void main() {
@@ -208,7 +213,7 @@ void main() {
   float side = smoothstep(0.02, 0.3, abs(reachX)) * (uCurl == 0.0 ? sign(reachX) : uCurl);
   float lift = ramp * side * uFlow * uStrength;
   vec2 swirl = along * along.y * side * slope * uFlow * uStrength * 0.35;
-  vec2 drift = vec2(0.0, -lift) - swirl;
+  vec2 drift = vec2(0.0, -lift) - swirl * uSwirl;
   vec2 shifted = uv + drift / uResolution;
 
   vec2 texels = uResolution * uDpr;
@@ -273,6 +278,7 @@ const FlexCarousel = ({
   curl,
   dispersion,
   liquid,
+  swirl,
   followCursor,
   squeeze = 0.2,
   focusOnClick = true,
@@ -318,6 +324,7 @@ const FlexCarousel = ({
       curl: pick(curl, 'curl'),
       dispersion: pick(dispersion, 'dispersion'),
       liquid: pick(liquid, 'liquid'),
+      swirl: pick(swirl, 'swirl'),
       followCursor: pick(followCursor, 'followCursor'),
       squeeze,
       focusOnClick,
@@ -402,7 +409,8 @@ const FlexCarousel = ({
       uCurl: { value: 0 },
       uDispersion: { value: 0 },
       uStrength: { value: 0 },
-      uSceneAlpha: { value: 0 }
+      uSceneAlpha: { value: 0 },
+      uSwirl: { value: 1 }
     };
     const lensMesh = new Mesh(gl, {
       geometry: new Triangle(gl),
@@ -971,6 +979,7 @@ const FlexCarousel = ({
         lensUniforms.uDispersion.value = s.dispersion * 0.12 * (1 + Math.abs(deform) * liquidAmount * 1.2);
         lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
         lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
+        lensUniforms.uSwirl.value = s.swirl;
         renderer.render({ scene: lensMesh });
       }
 

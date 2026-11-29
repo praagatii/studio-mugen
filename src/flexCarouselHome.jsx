@@ -40,7 +40,8 @@ function HomeCarousel() {
       squeeze={compact ? 0.08 : 0.2}
       lensWidth={compact ? 1.8 : undefined}
       lensHeight={compact ? 0.74 : undefined}
-      tilt={compact ? 25 : undefined}
+      tilt={compact ? 0 : undefined}
+      swirl={compact ? 0 : undefined}
       focusOnClick={false}
       onSelect={(index, item) => {
         const href = projectHref(item);
