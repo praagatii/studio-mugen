@@ -201,8 +201,8 @@ function sceneBounds() {
   const gapEl = document.getElementById('scene-gap');
   if (gapEl) {
     const end = gapEl.getBoundingClientRect().top + window.scrollY;
-    const pinSpan = carouselPinSpan(gapEl);
-    return { end, zoom: end + pinSpan, carouselEnd: end + pinSpan };
+    const sectionEnd = end + gapEl.offsetHeight + window.innerHeight * 0.08;
+    return { end, zoom: sectionEnd, carouselEnd: sectionEnd };
   }
   const diffEl = document.getElementById('difference');
   if (diffEl) {
@@ -221,6 +221,7 @@ let zoomAnimating = false;
 let zoomCooldownUntil = 0;
 let snapTimer = null;
 let snapBusy = false;
+let carouselActive = false;
 
 function clamp01(value) {
   return value < 0 ? 0 : value > 1 ? 1 : value;
@@ -257,13 +258,6 @@ function applyTheme(progress) {
   root.setProperty('--theme-muted', rgbaString(fg, 0.65));
   root.setProperty('--theme-soft', rgbaString(fg, 0.55));
   root.setProperty('--theme-card', rgbaString(fg, 0.03));
-}
-
-function carouselPinSpan(gapEl) {
-  const rootEl = document.getElementById('carousel-root');
-  if (!rootEl) return Math.max(0, gapEl.offsetHeight - window.innerHeight);
-  const rootTop = parseFloat(getComputedStyle(rootEl).top) || 0;
-  return Math.max(0, gapEl.offsetHeight - rootEl.offsetHeight - rootTop);
 }
 
 function differenceCenterBounds(vh) {
@@ -321,6 +315,13 @@ function applySceneShift() {
     zoomTriggered = false;
     runZoomTween(0);
   }
+  carouselActive = scrollY >= sceneEndY - vh * 0.1 && scrollY <= carouselEndY + vh * 0.15;
+  orbLabel.classList.toggle('is-visible', carouselActive);
+  if (carouselActive && !zoomAnimating && zoomState.p === 0) {
+    orbHit.style.pointerEvents = 'auto';
+    return;
+  }
+
   const centerBounds = differenceCenterBounds(vh);
   const centerP = smoothstep(
     clamp01((scrollY - centerBounds.start) / Math.max(1, centerBounds.end - centerBounds.start))
@@ -347,29 +348,36 @@ function applySceneShift() {
     applyTheme(themeP);
   }
   orbHit.style.pointerEvents = zoomP > 0.5 ? 'none' : 'auto';
-  const labelVisible = scrollY >= sceneEndY - vh * 0.1 && scrollY <= carouselEndY + vh * 0.15;
-  orbLabel.classList.toggle('is-visible', labelVisible);
 }
 
-function onScroll() {
-  const delta = window.scrollY - lastScrollY;
-  lastScrollY = window.scrollY;
+function onLenisScroll(event) {
+  const scroll = typeof event?.scroll === 'number' ? event.scroll : window.scrollY;
+  const delta = scroll - lastScrollY;
+  lastScrollY = scroll;
   const velocity = Math.abs(delta);
   const dir = delta >= 0 ? 1 : -1;
   orbSpeedTarget =
     dir * (ORB_SPEED_BASE + Math.min(velocity * 0.35, ORB_SPEED_MAX - ORB_SPEED_BASE));
   applySceneShift();
+  if (velocity > 18) {
+    if (snapTimer) clearTimeout(snapTimer);
+    snapTimer = null;
+    return;
+  }
+  scheduleSectionSnap();
 }
 
-window.addEventListener('scroll', onScroll, { passive: true });
-lenis.on('scroll', applySceneShift);
+lenis.on('scroll', onLenisScroll);
 applySceneShift();
 
 function sectionSnapTargets() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const targets = Array.from(document.querySelectorAll('#content > section')).map((el) => {
     const top = el.getBoundingClientRect().top + window.scrollY;
-    const target = top + el.offsetHeight / 2 - window.innerHeight / 2;
+    const target =
+      el.id === 'scene-gap'
+        ? top + Math.min(32, window.innerHeight * 0.04)
+        : top + el.offsetHeight / 2 - window.innerHeight / 2;
     return Math.max(0, Math.min(target, max));
   });
   return targets.sort((a, b) => a - b);
@@ -386,9 +394,14 @@ function scheduleSectionSnap() {
     snapTimer = null;
     if (snapBusy || introStart >= 0 || performance.now() < zoomCooldownUntil) return;
     if (document.documentElement.classList.contains('menu-open')) return;
+    const y = window.scrollY;
+    const gap = document.getElementById('scene-gap');
+    if (gap) {
+      const gapTop = gap.getBoundingClientRect().top + y;
+      if (y >= gapTop - 8 && y <= gapTop + gap.offsetHeight) return;
+    }
     const targets = sectionSnapTargets();
     if (!targets.length) return;
-    const y = window.scrollY;
     let best = targets[0];
     for (const target of targets) {
       if (Math.abs(target - y) < Math.abs(best - y)) best = target;
@@ -404,8 +417,6 @@ function scheduleSectionSnap() {
     }, 1000);
   }, 180);
 }
-
-lenis.on('scroll', scheduleSectionSnap);
 
 function navigateWithTransition(dest) {
   const cover = document.createElement('div');
@@ -616,7 +627,7 @@ function startRenderCapture() {
 
 function animate() {
   requestAnimationFrame(animate);
-  if (sceneHidden) return;
+  if (sceneHidden || carouselActive) return;
 
   if (introStart >= 0) {
     const t = Math.min((performance.now() - introStart) / INTRO_DURATION, 1);
