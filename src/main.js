@@ -365,23 +365,22 @@ window.addEventListener('scroll', onScroll, { passive: true });
 lenis.on('scroll', applySceneShift);
 applySceneShift();
 
-function inCarouselTransition(y, vh) {
-  const bounds = sceneBounds();
-  if (!bounds) return false;
-  const until = differenceCenterBounds(vh).start;
-  return y >= bounds.end - vh * 0.6 && y <= Math.max(bounds.carouselEnd + vh * 0.6, until);
-}
-
 function sectionSnapTargets() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  return Array.from(document.querySelectorAll('#content > section'))
+  const targets = Array.from(document.querySelectorAll('#content > section'))
     .filter((el) => el.id !== 'scene-gap')
     .map((el) => {
       const top = el.getBoundingClientRect().top + window.scrollY;
       const target = top + el.offsetHeight / 2 - window.innerHeight / 2;
       return Math.max(0, Math.min(target, max));
-    })
-    .sort((a, b) => a - b);
+    });
+  const gap = document.getElementById('scene-gap');
+  if (gap) {
+    const gapTop = gap.getBoundingClientRect().top + window.scrollY;
+    const pinEnd = gapTop + carouselPinSpan(gap);
+    if (pinEnd > gapTop + 4) targets.push(Math.max(0, Math.min(pinEnd, max)));
+  }
+  return targets.sort((a, b) => a - b);
 }
 
 function scheduleSectionSnap() {
@@ -390,17 +389,11 @@ function scheduleSectionSnap() {
   if (document.documentElement.classList.contains('menu-open')) return;
   if (document.querySelector('[data-lenis-prevent]')) return;
   if (zoomAnimating || (zoomTween && zoomTween.isActive && zoomTween.isActive())) return;
-  if (inCarouselTransition(window.scrollY, window.innerHeight)) {
-    if (snapTimer) clearTimeout(snapTimer);
-    snapTimer = null;
-    return;
-  }
   if (snapTimer) clearTimeout(snapTimer);
   snapTimer = setTimeout(() => {
     snapTimer = null;
     if (snapBusy || introStart >= 0 || performance.now() < zoomCooldownUntil) return;
     if (document.documentElement.classList.contains('menu-open')) return;
-    if (inCarouselTransition(window.scrollY, window.innerHeight)) return;
     const targets = sectionSnapTargets();
     if (!targets.length) return;
     const y = window.scrollY;
