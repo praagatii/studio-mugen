@@ -137,6 +137,8 @@ uniform float uReady;
 uniform float uShift;
 uniform float uDpr;
 uniform vec3 uPlaceholder;
+uniform float uEdgeShape;
+uniform float uEdgeAmp;
 in vec2 vUv;
 in vec2 vLocal;
 out vec4 fragColor;
@@ -146,8 +148,22 @@ float roundedBox(vec2 p, vec2 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
+float topEdge(float t) {
+  return 9.667 * t * t * t - 16.6 * t * t + 6.184 * t;
+}
+
+float bottomEdge(float t) {
+  return -sin(3.14159265 * t) + 0.18 * sin(6.2831853 * t);
+}
+
 void main() {
-  float sd = roundedBox(vLocal, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
+  vec2 shaped = vLocal;
+  if (uEdgeShape > 0.0) {
+    float t = clamp(vLocal.x / max(uSize.x, 1.0) + 0.5, 0.0, 1.0);
+    float edge = mix(topEdge(t), bottomEdge(t), step(0.0, vLocal.y));
+    shaped.y -= edge * uEdgeAmp * uEdgeShape;
+  }
+  float sd = roundedBox(shaped, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
   float mask = clamp(0.5 - sd * uDpr, 0.0, 1.0);
   vec2 local = vLocal / uSize + 0.5;
   float cardAspect = uSize.x / uSize.y;
@@ -279,6 +295,7 @@ const FlexCarousel = ({
   dispersion,
   liquid,
   swirl,
+  organicEdges,
   followCursor,
   squeeze = 0.2,
   focusOnClick = true,
@@ -325,6 +342,7 @@ const FlexCarousel = ({
       dispersion: pick(dispersion, 'dispersion'),
       liquid: pick(liquid, 'liquid'),
       swirl: pick(swirl, 'swirl'),
+      organicEdges: organicEdges === undefined ? false : organicEdges,
       followCursor: pick(followCursor, 'followCursor'),
       squeeze,
       focusOnClick,
@@ -381,7 +399,9 @@ const FlexCarousel = ({
         uReady: { value: 0 },
         uShift: { value: 0 },
         uDpr: { value: 1 },
-        uPlaceholder: { value: [0.5, 0.5, 0.5] }
+        uPlaceholder: { value: [0.5, 0.5, 0.5] },
+        uEdgeShape: { value: 0 },
+        uEdgeAmp: { value: 0 }
       }
     });
     cardProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -944,6 +964,9 @@ const FlexCarousel = ({
           cardProgram.uniforms.uReady.value = slot.ready;
           cardProgram.uniforms.uShift.value = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75)));
           cardProgram.uniforms.uPlaceholder.value = slot.color;
+          const edgeShape = s.organicEdges ? 1 - clamp01(Math.abs(draw.rel) / (draw.cw * 0.55)) : 0;
+          cardProgram.uniforms.uEdgeShape.value = edgeShape;
+          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.03 : 0;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
           instances.push({
