@@ -14,6 +14,8 @@ void main() {
 `,qr=`#version 300 es
 precision highp float;
 uniform sampler2D tMap;
+uniform vec4 uRect;
+uniform vec2 uResolution;
 uniform vec2 uSize;
 uniform vec2 uImage;
 uniform float uRadius;
@@ -42,7 +44,7 @@ float edgeCurve(float t) {
 void main() {
   vec2 shaped = vLocal;
   if (uEdgeShape > 0.0) {
-    float t = clamp(vLocal.x / max(uSize.x, 1.0) + 0.5, 0.0, 1.0);
+    float t = clamp((uRect.x + vLocal.x) / max(uResolution.x, 1.0), 0.0, 1.0);
     shaped.y -= edgeCurve(t) * uEdgeAmp * uEdgeShape;
   }
   float sd = roundedBox(shaped, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
