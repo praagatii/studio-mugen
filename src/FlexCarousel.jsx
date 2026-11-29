@@ -150,6 +150,13 @@ float roundedBox(vec2 p, vec2 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
+float softBox(vec2 p, vec2 b) {
+  vec2 half = max(b, vec2(1.0));
+  vec2 q = abs(p) / half;
+  float d = pow(pow(q.x, 2.8) + pow(q.y, 2.8), 1.0 / 2.8) - 1.0;
+  return d * min(half.x, half.y);
+}
+
 float edgeCurve(float t) {
   float x = clamp(t, 0.0, 1.0);
   float s = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
@@ -162,7 +169,9 @@ void main() {
     float t = clamp((uRect.x + vLocal.x) / max(uResolution.x, 1.0), 0.0, 1.0);
     shaped.y -= edgeCurve(t) * uEdgeAmp * uEdgeShape;
   }
-  float sd = roundedBox(shaped, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
+  float sd = uEdgeShape > 0.0
+    ? softBox(shaped, uSize * 0.5)
+    : roundedBox(shaped, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
   float mask = clamp(0.5 - sd * uDpr, 0.0, 1.0);
   vec2 local = vLocal / uSize + 0.5;
   float cardAspect = uSize.x / uSize.y;
