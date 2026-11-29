@@ -2,7 +2,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import 'lenis/dist/lenis.css';
 
-gsap.ticker.fps(60);
+gsap.ticker.fps(120);
 gsap.ticker.lagSmoothing(0);
 
 export const lenis = new Lenis({
