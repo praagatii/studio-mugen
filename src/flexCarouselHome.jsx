@@ -37,6 +37,7 @@ function HomeCarousel() {
       fit={compact ? 'square' : 'natural'}
       cardHeight={compact ? 0.4 : 0.5}
       gap={compact ? 6 : 12}
+      radius={compact ? 10 : undefined}
       squeeze={compact ? 0.08 : 0.2}
       lensWidth={compact ? 1.8 : undefined}
       lensHeight={compact ? 0.74 : undefined}

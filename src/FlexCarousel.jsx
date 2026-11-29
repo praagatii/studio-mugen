@@ -148,20 +148,17 @@ float roundedBox(vec2 p, vec2 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
-float topEdge(float t) {
-  return 9.667 * t * t * t - 16.6 * t * t + 6.184 * t;
-}
-
-float bottomEdge(float t) {
-  return -sin(3.14159265 * t) + 0.18 * sin(6.2831853 * t);
+float edgeCurve(float t) {
+  float x = clamp(t, 0.0, 1.0);
+  float s = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+  return 1.0 - 2.0 * s;
 }
 
 void main() {
   vec2 shaped = vLocal;
   if (uEdgeShape > 0.0) {
     float t = clamp(vLocal.x / max(uSize.x, 1.0) + 0.5, 0.0, 1.0);
-    float edge = mix(topEdge(t), bottomEdge(t), step(0.0, vLocal.y));
-    shaped.y -= edge * uEdgeAmp * uEdgeShape;
+    shaped.y -= edgeCurve(t) * uEdgeAmp * uEdgeShape;
   }
   float sd = roundedBox(shaped, uSize * 0.5, min(uRadius, min(uSize.x, uSize.y) * 0.5));
   float mask = clamp(0.5 - sd * uDpr, 0.0, 1.0);
@@ -964,9 +961,9 @@ const FlexCarousel = ({
           cardProgram.uniforms.uReady.value = slot.ready;
           cardProgram.uniforms.uShift.value = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75)));
           cardProgram.uniforms.uPlaceholder.value = slot.color;
-          const edgeShape = s.organicEdges ? 1 - clamp01(Math.abs(draw.rel) / (draw.cw * 0.55)) : 0;
+          const edgeShape = s.organicEdges ? 1 : 0;
           cardProgram.uniforms.uEdgeShape.value = edgeShape;
-          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.03 : 0;
+          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.035 : 0;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
           instances.push({
