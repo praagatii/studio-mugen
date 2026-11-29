@@ -153,7 +153,7 @@ float roundedBox(vec2 p, vec2 b, float r) {
 float edgeCurve(float t) {
   float x = clamp(t, 0.0, 1.0);
   float s = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
-  return 2.0 * s - 1.0;
+  return 1.0 - 2.0 * s;
 }
 
 void main() {
@@ -965,7 +965,7 @@ const FlexCarousel = ({
           cardProgram.uniforms.uPlaceholder.value = slot.color;
           const edgeShape = s.organicEdges ? 1 : 0;
           cardProgram.uniforms.uEdgeShape.value = edgeShape;
-          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.035 : 0;
+          cardProgram.uniforms.uEdgeAmp.value = edgeShape > 0 ? Math.min(draw.cw, draw.ch) * 0.06 : 0;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
           instances.push({
