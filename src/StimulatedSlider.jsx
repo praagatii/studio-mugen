@@ -325,7 +325,6 @@ export default function StimulatedSlider(props) {
   const edgeStyle = (side) => ({
     position: 'absolute', top: 0, bottom: 0, [side]: 0,
     zIndex: 120, width: '18%', border: 0, padding: 0,
-    display: expandedIndex === null ? undefined : 'none',
     background: 'transparent', cursor: 'pointer',
     outline: 'none', WebkitTapHighlightColor: 'transparent',
   });
@@ -360,13 +359,15 @@ export default function StimulatedSlider(props) {
         background: p.showBackground ? p.background : 'transparent',
         fontFamily: 'var(--font-body)',
       }}>
-      <button aria-label="Previous slide" onClick={() => moveBy(-1)} style={edgeStyle('left')}>
-        <span style={arrowBadgeStyle('left')}>
-          <svg viewBox="0 0 24 24" style={arrowIconStyle('left')} aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </button>
+      {expandedIndex === null && (
+        <button aria-label="Previous slide" onClick={() => moveBy(-1)} style={edgeStyle('left')}>
+          <span style={arrowBadgeStyle('left')}>
+            <svg viewBox="0 0 24 24" style={arrowIconStyle('left')} aria-hidden="true">
+              <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+      )}
       <div style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
         {cards.map((card, i) => (
           <button
@@ -426,7 +427,7 @@ export default function StimulatedSlider(props) {
           data-lenis-prevent-wheel=""
           data-lenis-prevent-touch=""
           style={{
-            position: 'absolute', inset: 0, zIndex: 30,
+            position: 'absolute', inset: 0, zIndex: 200,
             overflowY: 'auto', overflowX: 'hidden', touchAction: 'pan-y',
             background: '#000',
             transition: 'clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -443,13 +444,15 @@ export default function StimulatedSlider(props) {
           </div>
         </div>
       )}
-      <button aria-label="Next slide" onClick={() => moveBy(1)} style={edgeStyle('right')}>
-        <span style={arrowBadgeStyle('right')}>
-          <svg viewBox="0 0 24 24" style={arrowIconStyle('right')} aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </button>
+      {expandedIndex === null && (
+        <button aria-label="Next slide" onClick={() => moveBy(1)} style={edgeStyle('right')}>
+          <span style={arrowBadgeStyle('right')}>
+            <svg viewBox="0 0 24 24" style={arrowIconStyle('right')} aria-hidden="true">
+              <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+      )}
     </div>
   );
 }
