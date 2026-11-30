@@ -483,7 +483,7 @@ const PatternWaves = ({
       paused
     };
     wakeRef.current?.();
-  });
+  }, [colors, pattern, wave, spacing, markSize, depth, light, shine, contrast, speed, scale, direction, opacity, fade, fadeSize, characters, interactive, cursorSize, cursorStrength, intro, paused]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -711,7 +711,7 @@ const PatternWaves = ({
         resizePending = false;
         applyResize();
       }
-      if (!alive) return;
+      if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(1 / 240, (now - last) / 1000));
       last = now;
@@ -797,11 +797,11 @@ const PatternWaves = ({
       renderer.render({ scene: markMesh });
       dirty = false;
 
-      if (visible && (moving || introClock < 1 || rippleActive || dirty)) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden && (moving || introClock < 1 || rippleActive || dirty)) raf = requestAnimationFrame(frame);
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -814,6 +814,7 @@ const PatternWaves = ({
     };
 
     const onPointerMove = e => {
+      if (!visible || document.hidden || !settingsRef.current?.interactive) return;
       const spot = locate(e);
       pointer.x = spot.x;
       pointer.y = spot.y;
@@ -823,6 +824,7 @@ const PatternWaves = ({
     };
 
     const onPointerDown = e => {
+      if (!visible || document.hidden || !settingsRef.current?.interactive) return;
       const spot = locate(e);
       if (!spot.inside) return;
       pointer.x = spot.x;
@@ -850,7 +852,12 @@ const PatternWaves = ({
     };
 
     const onVisibility = () => {
-      if (!document.hidden) start();
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else {
+        start();
+      }
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -864,6 +871,10 @@ const PatternWaves = ({
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (!visible && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
       start();
     });
     intersectionObserver.observe(container);

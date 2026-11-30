@@ -17,5 +17,5 @@ export const lenis = new Lenis({
 window.__lenis = lenis;
 
 gsap.ticker.add((time) => {
-  lenis.raf(time * 1000);
+  if (!document.hidden) lenis.raf(time * 1000);
 });

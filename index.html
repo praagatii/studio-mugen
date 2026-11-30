@@ -269,6 +269,9 @@
           visibility: visible;
           pointer-events: auto;
         }
+        .mobile-menu:not(.open) * {
+          pointer-events: none !important;
+        }
         .mobile-menu a {
           font-family: var(--font-display);
           font-weight: 400;
@@ -943,7 +946,7 @@
         <span></span><span></span><span></span>
       </button>
     </nav>
-    <div class="mobile-menu" id="mobile-menu">
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
       <a class="navlink" href="#home">Home</a>
       <a class="navlink" href="/work.html">Work</a>
       <a class="navlink" href="/contact.html">Contact</a>
@@ -1038,6 +1041,9 @@
         function setMenu(open) {
           toggle.classList.toggle('open', open);
           menu.classList.toggle('open', open);
+          if (open) menu.removeAttribute('inert');
+          else menu.setAttribute('inert', '');
+          menu.setAttribute('aria-hidden', String(!open));
           document.documentElement.classList.toggle('menu-open', open);
           document.body.classList.toggle('menu-open', open);
           if (open) window.__lenis?.stop();
@@ -1047,8 +1053,21 @@
         function closeMenu() {
           setMenu(false);
         }
+        menu.addEventListener('click', (e) => {
+          if (!menu.classList.contains('open')) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
         toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => {
+          if (!menu.classList.contains('open')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          closeMenu();
+        }));
       })();
       (function () {
         const h1 = document.querySelector('.hero h1');

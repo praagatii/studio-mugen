@@ -45,6 +45,7 @@ export default function StimulatedSlider(props) {
   const [expandedIndex, setExpandedIndex] = React.useState(null);
   const [expandedRect, setExpandedRect] = React.useState(null);
   const expandProgressRef = React.useRef(0);
+  const wakeRef = React.useRef(null);
   const overlayRef = React.useRef(null);
   const pendingExpandRef = React.useRef(null);
   const isClosingRef = React.useRef(false);
@@ -153,6 +154,7 @@ export default function StimulatedSlider(props) {
 
   const moveBy = React.useCallback((amt) => {
     targetOffsetRef.current += amt * step;
+    wakeRef.current?.();
   }, [step]);
 
   React.useEffect(() => {
@@ -287,11 +289,35 @@ export default function StimulatedSlider(props) {
         el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }
 
+      if (
+        Math.abs(targetOffsetRef.current - offsetRef.current) < 0.05 &&
+        Math.abs(targetProgress - expandProgressRef.current) < 0.001
+      ) {
+        offsetRef.current = targetOffsetRef.current;
+        expandProgressRef.current = targetProgress;
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(update);
     };
 
-    rafId = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(rafId);
+    const wake = () => {
+      if (rafId || !shouldAnimate || document.hidden) return;
+      last = performance.now();
+      rafId = requestAnimationFrame(update);
+    };
+    wakeRef.current = wake;
+    const onVisibility = () => {
+      if (!document.hidden) wake();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    wake();
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
+      wakeRef.current = null;
+    };
   }, [shouldAnimate, containerWidth, cards, total, setWidth, step, p.cardWidth, p.lift, p.edgeOpacity, p.easingResponsiveness, expandedIndex]);
 
   if (total === 0) return null;
@@ -379,7 +405,7 @@ export default function StimulatedSlider(props) {
               overflow: 'hidden', borderRadius: p.radius, background: '#000000',
               boxShadow: '0 0 0 1px rgba(0,0,0,.02), 0 16px 32px rgba(0,0,0,.06)',
             }}>
-              <img src={card.image.src} alt={card.image.alt || ''} loading="eager" decoding="async"
+              <img src={card.image.src} alt={card.image.alt || ''} loading={i < 3 ? 'eager' : 'lazy'} decoding="async"
                 draggable={false}
                 style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%' }}
               />

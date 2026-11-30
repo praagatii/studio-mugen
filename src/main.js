@@ -118,6 +118,8 @@ function startExperience() {
 
 waitForPageReady().then(() => {
   pageReady = true;
+  measureGeometry();
+  applySceneShift();
   startExperience();
 });
 
@@ -186,6 +188,19 @@ const scrollCurve = new THREE.CatmullRomCurve3(scrollTargets);
 let lastScrollY = 0;
 let orbSpeedTarget = ORB_SPEED_BASE;
 
+const geometry = {
+  ready: false,
+  hasBounds: false,
+  vh: window.innerHeight,
+  maxScroll: 0,
+  sceneEnd: 0,
+  zoomY: 0,
+  carouselEnd: 0,
+  diffStart: 0,
+  diffEnd: 0,
+  snapTargets: []
+};
+
 const SCENE_SHIFT_VW = 28;
 const DOCK_SCALE = 0.24;
 const SCENE_ZOOM = 30;
@@ -197,19 +212,59 @@ function getSceneShiftFactor() {
   const p = (window.scrollY - start) / (end - start);
   return Math.max(0, Math.min(1, p));
 }
-function sceneBounds() {
+function measureGeometry() {
+  const vh = window.innerHeight;
   const gapEl = document.getElementById('scene-gap');
+  geometry.vh = vh;
+  geometry.maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+  geometry.hasBounds = false;
+
   if (gapEl) {
     const end = gapEl.getBoundingClientRect().top + window.scrollY;
     const pinSpan = carouselPinSpan(gapEl);
-    return { end, zoom: end + pinSpan, carouselEnd: end + pinSpan };
+    geometry.sceneEnd = end;
+    geometry.zoomY = end + pinSpan;
+    geometry.carouselEnd = end + pinSpan;
+    geometry.hasBounds = true;
+  } else {
+    const diffEl = document.getElementById('difference');
+    if (diffEl) {
+      const end = diffEl.offsetTop + diffEl.offsetHeight - vh * 0.4;
+      geometry.sceneEnd = end;
+      geometry.zoomY = end;
+      geometry.carouselEnd = end;
+      geometry.hasBounds = true;
+    }
   }
+
   const diffEl = document.getElementById('difference');
   if (diffEl) {
-    const end = diffEl.offsetTop + diffEl.offsetHeight - window.innerHeight * 0.4;
-    return { end, zoom: end, carouselEnd: end };
+    const top = diffEl.offsetTop;
+    geometry.diffStart = top + diffEl.offsetHeight * 0.1;
+    geometry.diffEnd = top + diffEl.offsetHeight * 0.85;
+  } else {
+    geometry.diffStart = vh * 0.9;
+    geometry.diffEnd = vh * 1.9;
   }
-  return null;
+
+  geometry.snapTargets = Array.from(document.querySelectorAll('#content > section'))
+    .map((el) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const target = top + el.offsetHeight / 2 - vh / 2;
+      return Math.max(0, Math.min(target, geometry.maxScroll));
+    })
+    .sort((a, b) => a - b);
+  geometry.ready = true;
+}
+
+function sceneBounds() {
+  if (!geometry.ready) measureGeometry();
+  if (!geometry.hasBounds) return null;
+  return {
+    end: geometry.sceneEnd,
+    zoom: geometry.zoomY,
+    carouselEnd: geometry.carouselEnd,
+  };
 }
 let themeProgress = -1;
 let sceneHidden = false;
@@ -266,11 +321,9 @@ function carouselPinSpan(gapEl) {
   return Math.max(0, gapEl.offsetHeight - rootEl.offsetHeight - rootTop);
 }
 
-function differenceCenterBounds(vh) {
-  const diffEl = document.getElementById('difference');
-  if (!diffEl) return { start: vh * 0.9, end: vh * 1.9 };
-  const top = diffEl.offsetTop;
-  return { start: top + diffEl.offsetHeight * 0.1, end: top + diffEl.offsetHeight * 0.85 };
+function differenceCenterBounds() {
+  if (!geometry.ready) measureGeometry();
+  return { start: geometry.diffStart, end: geometry.diffEnd };
 }
 
 function runZoomTween(target) {
@@ -308,7 +361,7 @@ function applySceneShift() {
   if (!bounds) return;
   const { end: sceneEndY, zoom: zoomY, carouselEnd: carouselEndY } = bounds;
 
-  const vh = window.innerHeight;
+  const vh = geometry.vh || window.innerHeight;
   const scrollY = window.scrollY;
   if (!zoomAnimating && !zoomTriggered && !zoomArmed && scrollY < zoomY - vh * 0.08) {
     zoomArmed = true;
@@ -321,7 +374,7 @@ function applySceneShift() {
     zoomTriggered = false;
     runZoomTween(0);
   }
-  const centerBounds = differenceCenterBounds(vh);
+  const centerBounds = differenceCenterBounds();
   const centerP = smoothstep(
     clamp01((scrollY - centerBounds.start) / Math.max(1, centerBounds.end - centerBounds.start))
   );
@@ -361,18 +414,13 @@ function onScroll() {
   applySceneShift();
 }
 
-window.addEventListener('scroll', onScroll, { passive: true });
-lenis.on('scroll', applySceneShift);
+lenis.on('scroll', onScroll);
+measureGeometry();
 applySceneShift();
 
 function sectionSnapTargets() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const targets = Array.from(document.querySelectorAll('#content > section')).map((el) => {
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const target = top + el.offsetHeight / 2 - window.innerHeight / 2;
-    return Math.max(0, Math.min(target, max));
-  });
-  return targets.sort((a, b) => a - b);
+  if (!geometry.ready) measureGeometry();
+  return geometry.snapTargets.slice();
 }
 
 function scheduleSectionSnap() {
@@ -529,13 +577,38 @@ new GLTFLoader().load(
 
 document.fonts.load('900px Anton');
 
-window.addEventListener('resize', () => {
+let resizeRaf = 0;
+const applyViewportResize = () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   sizeOrbHit();
+  measureGeometry();
   applySceneShift();
-});
+};
+const scheduleResize = () => {
+  if (resizeRaf) return;
+  resizeRaf = requestAnimationFrame(() => {
+    resizeRaf = 0;
+    applyViewportResize();
+  });
+};
+window.addEventListener('resize', scheduleResize);
+window.addEventListener('orientationchange', scheduleResize);
+
+let measureRaf = 0;
+const scheduleMeasure = () => {
+  if (measureRaf) return;
+  measureRaf = requestAnimationFrame(() => {
+    measureRaf = 0;
+    measureGeometry();
+    applySceneShift();
+  });
+};
+const contentEl = document.getElementById('content');
+if (contentEl && 'ResizeObserver' in window) {
+  new ResizeObserver(scheduleMeasure).observe(contentEl);
+}
 
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -616,7 +689,7 @@ function startRenderCapture() {
 
 function animate() {
   requestAnimationFrame(animate);
-  if (sceneHidden) return;
+  if (document.hidden || sceneHidden) return;
 
   if (introStart >= 0) {
     const t = Math.min((performance.now() - introStart) / INTRO_DURATION, 1);
@@ -666,6 +739,9 @@ const revealIO = new IntersectionObserver(
       if (!e.isIntersecting) return;
       e.target.classList.add('in-view');
       revealIO.unobserve(e.target);
+      setTimeout(() => {
+        e.target.style.willChange = 'auto';
+      }, 1300);
     });
   },
   { threshold: 0.12 }

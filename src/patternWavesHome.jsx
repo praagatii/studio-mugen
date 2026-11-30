@@ -3,16 +3,6 @@ import { createRoot } from 'react-dom/client';
 import PatternWaves from './PatternWaves';
 
 function LightSectionPattern() {
-  const [active, setActive] = React.useState(() => document.body.classList.contains('light'));
-
-  React.useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setActive(document.body.classList.contains('light'));
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <PatternWaves
       preset="pond"
@@ -30,7 +20,7 @@ function LightSectionPattern() {
       speed={0.6}
       direction={35}
       opacity={0.32}
-      paused={!active}
+      paused={true}
     />
   );
 }

@@ -366,7 +366,7 @@ const FlexCarousel = ({
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      preserveDrawingBuffer: true
+      preserveDrawingBuffer: false
     });
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
@@ -741,7 +741,7 @@ const FlexCarousel = ({
         resizePending = false;
         applyResize();
       }
-      if (!alive) return;
+      if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -1027,7 +1027,7 @@ const FlexCarousel = ({
     };
 
     const start = () => {
-      if (raf || !alive) return;
+      if (raf || !alive || !visible || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -1237,7 +1237,12 @@ const FlexCarousel = ({
       hasFocus = false;
     };
     const onVisibility = () => {
-      if (!document.hidden) start();
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else {
+        start();
+      }
     };
 
     container.addEventListener('pointerdown', onPointerDown);
@@ -1256,6 +1261,10 @@ const FlexCarousel = ({
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       const wasVisible = visible;
       visible = entry.isIntersecting;
+      if (!visible && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
       if (!wasVisible && visible) {
         autoplayAt = performance.now();
         container.removeAttribute('data-lenis-prevent');

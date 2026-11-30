@@ -18,12 +18,20 @@ function App() {
   );
 
   React.useEffect(() => {
+    let raf = 0;
     const onResize = () => {
-      setVw(document.documentElement.clientWidth);
-      setVh(document.documentElement.clientHeight);
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        setVw(document.documentElement.clientWidth);
+        setVh(document.documentElement.clientHeight);
+      });
     };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   const cardHeight = Math.round(Math.min(vh * 0.65, vw * 1.04));
