@@ -791,7 +791,7 @@ const FlexCarousel = ({
       }
       if (!pointer.dragging) {
         const spinning = introState.running && introState.kind === 'spin';
-        const stiffness = spinning ? 9 : mode === 'wheel' ? 45 : 55;
+        const stiffness = spinning ? 9 : mode === 'wheel' ? 70 : 75;
         const damping = 2 * Math.sqrt(stiffness);
         const steps = Math.ceil(dt / (1 / 240));
         const h = dt / steps;
@@ -1190,7 +1190,7 @@ const FlexCarousel = ({
       interactedAt = performance.now();
       if (closeFocus()) return;
       const delta = Math.max(-120, Math.min(120, (horizontal ? dx : dy) * unit));
-      goal += delta * 0.7;
+      goal += delta * 0.9;
       mode = 'wheel';
       wheelAt = performance.now();
       start();
@@ -1332,7 +1332,7 @@ const FlexCarousel = ({
         onClick={() => emitArrow(-1)}
       >
         <svg className="flex-carousel__arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       <button
@@ -1342,7 +1342,7 @@ const FlexCarousel = ({
         onClick={() => emitArrow(1)}
       >
         <svg className="flex-carousel__arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
     </>

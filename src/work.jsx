@@ -56,9 +56,9 @@ function App() {
       lift={lift}
       edgeOpacity={0.4}
       swipeEnabled={true}
-      swipeSensitivity={70}
-      swipeCooldown={200}
-      easingResponsiveness={5}
+      swipeSensitivity={45}
+      swipeCooldown={140}
+      easingResponsiveness={8}
     />
   );
 }

@@ -39,29 +39,31 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  border: 0;
-  background: transparent;
+  border: 1px solid rgba(242, 238, 231, 0.55);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   color: var(--theme-fg, #f2eee7);
-  opacity: 0.85;
+  opacity: 1;
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
   transform: translateY(-50%);
-  transition: opacity 200ms ease, color 200ms ease;
+  transition: opacity 200ms ease, background 200ms ease, color 200ms ease;
 }
 
 .flex-carousel__arrow:hover {
-  opacity: 1;
+  background: rgba(0, 0, 0, 0.72);
   color: #fff;
 }
 
 .flex-carousel__arrow-icon {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
 }
 
 .flex-carousel__arrow--prev .flex-carousel__arrow-icon {
@@ -78,13 +80,13 @@
 
 @media (max-width: 768px) {
   .flex-carousel__arrow {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
 
   .flex-carousel__arrow-icon {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
   }
 
   .flex-carousel__arrow--prev {

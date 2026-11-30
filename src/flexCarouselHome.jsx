@@ -52,7 +52,7 @@ function HomeCarousel() {
       }}
       captions={false}
       autoplay
-      interval={4}
+      interval={3.2}
       style={{ width: '100%', height: '100%' }}
     />
   );

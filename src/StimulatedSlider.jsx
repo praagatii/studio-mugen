@@ -25,9 +25,9 @@ const defaultProps = {
   lift: 12,
   edgeOpacity: 0.4,
   swipeEnabled: true,
-  swipeSensitivity: 70,
-  swipeCooldown: 200,
-  easingResponsiveness: 5,
+  swipeSensitivity: 45,
+  swipeCooldown: 140,
+  easingResponsiveness: 8,
 };
 
 export default function StimulatedSlider(props) {
@@ -325,6 +325,7 @@ export default function StimulatedSlider(props) {
   const edgeStyle = (side) => ({
     position: 'absolute', top: 0, bottom: 0, [side]: 0,
     zIndex: 120, width: '18%', border: 0, padding: 0,
+    display: expandedIndex === null ? undefined : 'none',
     background: 'transparent', cursor: 'pointer',
     outline: 'none', WebkitTapHighlightColor: 'transparent',
   });
@@ -332,14 +333,18 @@ export default function StimulatedSlider(props) {
   const arrowBadgeStyle = (side) => ({
     position: 'absolute', top: '50%', [side]: '2vw',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    width: 38, height: 38,
-    color: '#F2EEE7', opacity: 0.85,
+    width: 48, height: 48,
+    color: '#F2EEE7', opacity: 1,
+    background: 'rgba(0,0,0,0.5)',
+    border: '1px solid rgba(242,238,231,0.55)',
+    borderRadius: '50%',
+    boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
     transform: 'translateY(-50%)',
     pointerEvents: 'none',
   });
 
   const arrowIconStyle = (side) => ({
-    display: 'block', width: 26, height: 26,
+    display: 'block', width: 30, height: 30,
     transform: side === 'left' ? 'rotate(180deg)' : 'none',
   });
 
@@ -358,7 +363,7 @@ export default function StimulatedSlider(props) {
       <button aria-label="Previous slide" onClick={() => moveBy(-1)} style={edgeStyle('left')}>
         <span style={arrowBadgeStyle('left')}>
           <svg viewBox="0 0 24 24" style={arrowIconStyle('left')} aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
       </button>
@@ -441,7 +446,7 @@ export default function StimulatedSlider(props) {
       <button aria-label="Next slide" onClick={() => moveBy(1)} style={edgeStyle('right')}>
         <span style={arrowBadgeStyle('right')}>
           <svg viewBox="0 0 24 24" style={arrowIconStyle('right')} aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
       </button>
