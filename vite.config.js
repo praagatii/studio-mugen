@@ -12,6 +12,7 @@ export default defineConfig({
         work: 'work.html',
         contact: 'contact.html',
         project: 'project.html',
+        video: 'video.html',
       },
       output: {
         manualChunks(id) {
