@@ -41,13 +41,15 @@
       #mobile-menu { position: fixed; inset: 0; z-index: 50; background: var(--theme-bg); display: none; flex-direction: column; padding: 6vh 6vw; box-sizing: border-box; }
       #mobile-menu.open { display: flex; }
       #mobile-menu a { font-family: var(--font-body); font-size: 1.25rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--theme-fg); margin: 0.6rem 0; }
-      .video-wrap { position: relative; height: 100svh; display: flex; align-items: center; justify-content: center; padding: 8vh 6vw; box-sizing: border-box; }
-      .video-wrap video { width: 100%; max-width: 960px; height: auto; border-radius: 2px; background: #000; display: block; }
-      .end-hint { margin-top: 1.4rem; font-family: var(--font-body); font-size: var(--type-label); font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--theme-muted); text-align: center; }
+      .video-wrap { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100svh; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+      .video-wrap video { width: 100%; height: 100%; object-fit: cover; border-radius: 0; background: #000; display: block; }
+      .visit-wrap { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom); z-index: 30; display: flex; justify-content: center; padding: 0 max(8vw, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) max(8vw, env(safe-area-inset-left)); box-sizing: border-box; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+      .visit-wrap.is-showing { opacity: 1; pointer-events: auto; }
+      .visit-btn { display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--font-body); font-size: var(--type-label); font-weight: 600; letter-spacing: 0.22em; line-height: 1.75; text-transform: uppercase; color: var(--theme-fg); padding: 0.7rem 1.4rem; background: transparent; border: 1px solid var(--theme-soft); border-radius: 999px; cursor: pointer; box-sizing: border-box; }
+      .visit-btn:hover { background: var(--theme-fg); color: var(--theme-bg); }
       @media (max-width: 768px) {
         #nav ul { display: none; }
         #nav #mobile-toggle { display: block; }
-        .video-wrap { padding: 6vh 4vw; }
       }
     </style>
   </head>
@@ -65,7 +67,10 @@
 
     <div class="video-wrap">
       <video controls src="/media/mugenvid.mp4" poster="/media/mugenvid.mp4"></video>
-      <div class="end-hint">A short film for Mugen &mdash; watch through to the end.</div>
+    </div>
+
+    <div class="visit-wrap" id="visit-wrap">
+      <button class="visit-btn" id="visit-btn">VISIT WEBSITE &rarr;</button>
     </div>
 
     <div id="mobile-menu">
@@ -76,13 +81,29 @@
 
     <script>
       (function () {
+        var video = document.querySelector('video');
+        var wrap = document.getElementById('visit-wrap');
+        var btn = document.getElementById('visit-btn');
         var toggle = document.getElementById('mobile-toggle');
         var menu = document.getElementById('mobile-menu');
-        if (!toggle || !menu) return;
-        toggle.addEventListener('click', function () { menu.classList.toggle('open'); });
-        menu.querySelectorAll('a').forEach(function (a) {
-          a.addEventListener('click', function () { menu.classList.remove('open'); });
-        });
+
+        if (video && wrap && btn) {
+          video.addEventListener('timeupdate', function () {
+            if (video.duration && video.currentTime >= video.duration - 4) {
+              wrap.classList.add('is-showing');
+            }
+          });
+          btn.addEventListener('click', function () {
+            window.location.href = '/';
+          });
+        }
+
+        if (toggle && menu) {
+          toggle.addEventListener('click', function () { menu.classList.toggle('open'); });
+          menu.querySelectorAll('a').forEach(function (a) {
+            a.addEventListener('click', function () { menu.classList.remove('open'); });
+          });
+        }
       })();
     </script>
   </body>
