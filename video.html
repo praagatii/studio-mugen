@@ -43,15 +43,17 @@
       #mobile-menu a { font-family: var(--font-body); font-size: 1.25rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--theme-fg); margin: 0.6rem 0; }
       .video-wrap { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100svh; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
       .video-wrap video { width: 100%; height: 100%; object-fit: contain; border-radius: 0; background: #000; display: block; }
-      .controls { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom); z-index: 30; display: flex; align-items: center; justify-content: center; gap: 1.4rem; padding: 0 max(8vw, env(safe-area-inset-right)) max(2.2rem, env(safe-area-inset-bottom)) max(8vw, env(safe-area-inset-left)); box-sizing: border-box; }
-      .ctrl-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--theme-soft); background: transparent; color: var(--theme-fg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; line-height: 1; }
+      .controls { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom); z-index: 30; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; padding: 0 max(6vw, env(safe-area-inset-right)) max(1.6rem, env(safe-area-inset-bottom)) max(6vw, env(safe-area-inset-left)); box-sizing: border-box; max-width: 100vw; }
+      .ctrl-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--theme-soft); background: transparent; color: var(--theme-fg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; line-height: 1; flex-shrink: 0; }
       .ctrl-btn:hover { background: var(--theme-fg); color: var(--theme-bg); }
-      .pill-btn { display: inline-flex; align-items: center; white-space: nowrap; font-family: var(--font-body); font-size: var(--type-label); font-weight: 600; letter-spacing: 0.22em; line-height: 1.75; text-transform: uppercase; color: var(--theme-fg); padding: 0.7rem 1.4rem; background: transparent; border: 1px solid var(--theme-soft); border-radius: 999px; cursor: pointer; box-sizing: border-box; margin-left: 1rem; }
+      .pill-btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-body); font-size: var(--type-label); font-weight: 600; letter-spacing: 0.22em; line-height: 1.75; text-transform: uppercase; color: var(--theme-fg); padding: 0.7rem 1.2rem; background: transparent; border: 1px solid var(--theme-soft); border-radius: 999px; cursor: pointer; box-sizing: border-box; gap: 0.4rem; flex-shrink: 0; white-space: nowrap; }
       .pill-btn:hover { background: var(--theme-fg); color: var(--theme-bg); }
-      .pill-btn:first-child { margin-left: 0; }
       @media (max-width: 768px) {
         #nav ul { display: none; }
         #nav #mobile-toggle { display: block; }
+        .controls { gap: 0.8rem; padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+        .ctrl-btn { width: 40px; height: 40px; font-size: 1rem; }
+        .pill-btn { font-size: 0.72rem; padding: 0.55rem 0.9rem; letter-spacing: 0.18em; }
       }
     </style>
   </head>
