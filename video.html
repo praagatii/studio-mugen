@@ -72,8 +72,8 @@
     </div>
 
     <div class="controls">
-      <button class="ctrl-btn" id="play-pause">&#9654;</button>
-      <button class="ctrl-btn" id="mute">&#128266;</button>
+      <button class="ctrl-btn" id="play-pause">▶</button>
+      <button class="ctrl-btn" id="mute">🔊</button>
       <a class="pill-btn" href="/">VISIT WEBSITE &rarr;</a>
       <button class="pill-btn" id="replay">REPLAY</button>
     </div>
@@ -95,7 +95,7 @@
 
         function updatePlayIcon() {
           if (!playBtn) return;
-          playBtn.textContent = video.paused ? '&#9654;' : '&#9632;&#9632;';
+          playBtn.textContent = video.paused ? '▶' : '▮▮';
         }
 
         if (video) {
@@ -116,7 +116,7 @@
         if (muteBtn && video) {
           muteBtn.addEventListener('click', function () {
             video.muted = !video.muted;
-            muteBtn.textContent = video.muted ? '&#128263;' : '&#128266;';
+            muteBtn.textContent = video.muted ? '🔇' : '🔊';
           });
         }
 
