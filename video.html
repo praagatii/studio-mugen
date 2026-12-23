@@ -114,6 +114,7 @@
         }
 
         if (muteBtn && video) {
+          muteBtn.textContent = video.muted ? '🔇' : '🔊';
           muteBtn.addEventListener('click', function () {
             video.muted = !video.muted;
             muteBtn.textContent = video.muted ? '🔇' : '🔊';
